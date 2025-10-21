@@ -46,27 +46,31 @@ export async function register(req, res) {
   }
 }
 
+// login controller (ringkas + ambil role)
 export async function login(req, res) {
   try {
-    console.log("[login] body:", req.body);
     const { email, password } = req.body || {};
     if (!email || !password) return badRequest(res, "email & password required");
 
-    // ⬇️ CHANGED: pakai supabaseAnon untuk AUTH
-    const { data, error } = await withTimeout(supabaseAnon.auth.signInWithPassword({ email, password }), 10000, "signIn");
-    if (error) {
-      console.error("[login] error:", error);
-      return badRequest(res, error.message);
-    }
+    const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+    if (error) return badRequest(res, error.message);
+
+    // ambil profile/role
+    const uid = data.user.id;
+    const { data: profile } = await supabase.from("profiles").select("display_name, role").eq("id", uid).single();
 
     return ok(res, {
-      user: data.user,
+      user: {
+        id: uid,
+        email: data.user.email,
+        display_name: profile?.display_name ?? data.user.user_metadata?.display_name,
+        role: profile?.role ?? "buyer",
+      },
       access_token: data.session?.access_token,
       refresh_token: data.session?.refresh_token,
       expires_at: data.session?.expires_at,
     });
   } catch (e) {
-    console.error("[login] fail:", e);
     return serverError(res, e);
   }
 }

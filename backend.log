@@ -1,0 +1,50 @@
+(node:31372) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+🚀 http://localhost:5000
+[0mGET / [32m200[0m 2.066 ms - 28[0m
+[login] body: { email: 'milanmulizar29@gmail.com', password: 'useruser' }
+[0mPOST /api/auth/login [32m200[0m 981.234 ms - 2186[0m
+[0mGET /api/profile/me [32m200[0m 510.511 ms - 23[0m
+[0mGET /api/profile/me [36m304[0m 151.895 ms - -[0m
+[0mGET /api/products [32m200[0m 294.545 ms - 1228[0m
+[0mGET /api/products [36m304[0m 180.479 ms - -[0m
+[0mGET /api/products/nextjs-saas-starter [33m404[0m 187.598 ms - 42[0m
+[0mGET /api/products/nextjs-saas-starter [33m404[0m 90.352 ms - 42[0m
+[register] body: { email: 'atha@gmail.com', password: 'useruser', displayName: 'Atha' }
+[register] calling supabaseAnon.auth.signUp…
+[register] signUp error: AuthApiError: Email address "atha@gmail.com" is invalid
+    at handleError (D:\Tugas-tugas\Tugas kuliah Milan\Semester 5\Kewirausahaan\DevStore Web\devstore-backend\node_modules\@supabase\auth-js\dist\main\lib\fetch.js:66:11)
+    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+    at async _handleRequest (D:\Tugas-tugas\Tugas kuliah Milan\Semester 5\Kewirausahaan\DevStore Web\devstore-backend\node_modules\@supabase\auth-js\dist\main\lib\fetch.js:109:9)
+    at async _request (D:\Tugas-tugas\Tugas kuliah Milan\Semester 5\Kewirausahaan\DevStore Web\devstore-backend\node_modules\@supabase\auth-js\dist\main\lib\fetch.js:91:18)
+    at async SupabaseAuthClient.signUp (D:\Tugas-tugas\Tugas kuliah Milan\Semester 5\Kewirausahaan\DevStore Web\devstore-backend\node_modules\@supabase\auth-js\dist\main\GoTrueClient.js:321:23)
+    at async register (file:///D:/Tugas-tugas/Tugas%20kuliah%20Milan/Semester%205/Kewirausahaan/DevStore%20Web/devstore-backend/src/controllers/authController.js:20:29) {
+  __isAuthError: true,
+  status: 400,
+  code: 'email_address_invalid'
+}
+[0mPOST /api/auth/register [33m400[0m 732.272 ms - 68[0m
+[register] body: {
+  email: 'chelseaelfariza@gmail.com',
+  password: 'useruser',
+  displayName: 'chelsea'
+}
+[register] calling supabaseAnon.auth.signUp…
+[register] upserting profile…
+[register] profile upsert error: {
+  code: 'PGRST204',
+  details: null,
+  hint: null,
+  message: "Could not find the 'email' column of 'profiles' in the schema cache"
+}
+[register] done
+[0mPOST /api/auth/register [32m201[0m 1683.572 ms - 1077[0m
+[0mGET /api/auth/google [33m404[0m 0.468 ms - 40[0m
+[0mGET /api/auth/google [33m404[0m 0.258 ms - 40[0m
+[0mGET /api/auth/google [33m404[0m 0.398 ms - 40[0m
+[0mGET /api/auth/google [33m404[0m 0.270 ms - 40[0m
+[0mGET /api/auth/google [33m404[0m 0.242 ms - 40[0m
+[0mGET /api/auth/google [33m404[0m 0.295 ms - 40[0m
+[0mGET /api/auth/google [33m404[0m 0.313 ms - 40[0m
+[0mGET /api/auth/google [33m404[0m 0.195 ms - 40[0m
+[0mGET /api/ping [32m200[0m 0.325 ms - 29[0m
