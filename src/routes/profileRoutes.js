@@ -1,0 +1,11 @@
+// src/routes/profileRoutes.js
+import { Router } from "express";
+import { requireAuth } from "../middleware/authMiddleware.js";
+import { getMyProfile, updateMyProfile } from "../controllers/profileController.js";
+
+const router = Router();
+
+router.get("/me", requireAuth, getMyProfile);
+router.patch("/me", requireAuth, updateMyProfile);
+
+export default router;
