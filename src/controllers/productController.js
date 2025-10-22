@@ -112,10 +112,44 @@ export async function createProduct(req, res) {
       return badRequest(res, "Akun belum seller. Silakan daftar sebagai seller terlebih dahulu.");
     }
 
-    let { title, description, base_price, stack, features, published, cover_url } = req.body || {};
+    let {
+      title,
+      description,
+      base_price,
+      stack,
+      features,
+      published,
+      cover_url,
+      // DUAL DELIVERY MODE fields
+      delivery = "instant",
+      asset_path,
+      license,
+      requires_brief,
+      custom_eta_days,
+    } = req.body || {};
 
     if (!title || !base_price) {
       return badRequest(res, "title dan base_price wajib diisi");
+    }
+
+    // Validasi delivery mode
+    if (!["instant", "custom"].includes(delivery)) {
+      return badRequest(res, "delivery must be 'instant' or 'custom'");
+    }
+
+    // Validasi instant product - asset_path optional (bisa diupload nanti)
+    // if (delivery === "instant" && !asset_path) {
+    //   return badRequest(res, "Instant products require asset_path");
+    // }
+
+    // Validasi custom product - custom_eta_days optional, default 7
+    if (delivery === "custom" && custom_eta_days) {
+      custom_eta_days = parseInt(custom_eta_days);
+      if (isNaN(custom_eta_days) || custom_eta_days < 1) {
+        return badRequest(res, "custom_eta_days must be a positive number");
+      }
+    } else if (delivery === "custom") {
+      custom_eta_days = 7; // default 7 days
     }
 
     // toleransi kalau user kirim string
@@ -135,7 +169,7 @@ export async function createProduct(req, res) {
     // generate slug unik berdasar title
     const slug = await makeUniqueSlug(title, supabase);
 
-    console.log("✅ Seller creating product:", { userId, title, slug });
+    console.log("✅ Seller creating product:", { userId, title, slug, delivery });
 
     const { data, error } = await supabase
       .from("products")
@@ -150,6 +184,12 @@ export async function createProduct(req, res) {
           features,
           published: !!published,
           cover_url: cover_url || null,
+          // DUAL DELIVERY MODE
+          delivery,
+          asset_path: delivery === "instant" ? asset_path : null,
+          license: delivery === "instant" ? license : null,
+          requires_brief: delivery === "custom" ? requires_brief !== false : false,
+          custom_eta_days: delivery === "custom" ? custom_eta_days : null,
         },
       ])
       .select()
@@ -296,7 +336,7 @@ export async function addAddon(req, res) {
   try {
     const sellerId = req.user.id; // dari auth middleware (Bearer token)
     const productId = req.params.id;
-    const { name, price, eta_days = 0 } = req.body || {};
+    const { name, price, description } = req.body || {};
 
     if (!name || price == null) {
       return badRequest(res, "name & price required");
@@ -310,10 +350,10 @@ export async function addAddon(req, res) {
       return badRequest(res, "product not found / not yours");
     }
 
-    // insert add-on
+    // ✅ INSTANT DELIVERY: Tidak perlu eta_days atau sla_days
     const { data, error } = await supabase
       .from("product_addons")
-      .insert([{ product_id: productId, name, price, eta_days }])
+      .insert([{ product_id: productId, name, price, description: description || null }])
       .select()
       .single();
 
@@ -379,14 +419,12 @@ export async function updateMyAddon(req, res) {
     const userId = req.user.id;
     const { id: productId, addonId } = req.params;
 
-    // sanitize payload
+    // sanitize payload - ✅ INSTANT DELIVERY: Remove eta_days & sla_days
     const payload = {};
-    const { name, price, description, sla_days, eta_days, position } = req.body || {};
+    const { name, price, description, position } = req.body || {};
     if (name !== undefined) payload.name = name;
     if (price !== undefined) payload.price = Number(price);
     if (description !== undefined) payload.description = description;
-    if (sla_days !== undefined) payload.sla_days = Number(sla_days);
-    if (eta_days !== undefined) payload.eta_days = Number(eta_days);
     if (position !== undefined) payload.position = Number(position);
 
     // cek kepemilikan produk
@@ -394,7 +432,7 @@ export async function updateMyAddon(req, res) {
     if (eProd) return serverError(res, eProd);
     if (!prod || prod.seller_id !== userId) return badRequest(res, "Bukan pemilik produk.");
 
-    // UPDATE add-on terkait (pakai maybeSingle agar 0 row -> null, bukan error)
+    // UPDATE add-on terkait
     const { data: addon, error: eUpd } = await supabase.from("product_addons").update(payload).eq("id", addonId).eq("product_id", productId).select("*").maybeSingle();
 
     if (eUpd) {

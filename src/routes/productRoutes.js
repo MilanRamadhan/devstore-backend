@@ -22,27 +22,27 @@ import {
 
 const router = Router();
 
-/* Katalog publik */
-router.get("/mine/list", requireAuth, requireSeller, myProducts);
-router.get("/", listProducts);
-router.get("/:slug", productDetail);
-router.get("/:id", getProductById);
-router.get("/:slug/addons", listAddonsBySlug);
-router.get("/:slug", getPublicProductBySlug);
-
-/* Review (butuh login) */
-router.post("/reviews", requireAuth, addReview);
-
-/* Seller endpoints */
+/* Seller endpoints - HARUS DI ATAS route publik untuk menghindari conflict */
 router.post("/mine/create", requireAuth, createProduct);
-router.patch("/mine/:id", requireAuth, updateMyProduct);
-router.post("/", requireAuth, requireSeller, createProduct);
 router.get("/mine/list", requireAuth, requireSeller, myProducts);
-router.patch("/:id", requireAuth, requireSeller, updateProduct);
-router.post("/:id/publish", requireAuth, requireSeller, setPublish); // body: { published: true/false }
+router.get("/mine/:id", requireAuth, getProductById); // Get product by ID untuk edit
+router.patch("/mine/:id", requireAuth, updateMyProduct);
 router.post("/mine/:id/addons", requireAuth, addAddon);
 router.get("/mine/:id/addons", requireAuth, listMyAddons);
 router.patch("/mine/:id/addons/:addonId", requireAuth, updateMyAddon);
 router.delete("/mine/:id/addons/:addonId", requireAuth, deleteMyAddon);
+
+/* Katalog publik */
+router.get("/", listProducts);
+router.get("/:slug", productDetail); // Get by slug (publik)
+router.get("/:slug/addons", listAddonsBySlug);
+
+/* Review (butuh login) */
+router.post("/reviews", requireAuth, addReview);
+
+/* Legacy/alternative seller endpoints (jika masih dipakai) */
+router.post("/", requireAuth, requireSeller, createProduct);
+router.patch("/:id", requireAuth, requireSeller, updateProduct);
+router.post("/:id/publish", requireAuth, requireSeller, setPublish); // body: { published: true/false }
 
 export default router;

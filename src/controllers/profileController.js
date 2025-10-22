@@ -103,24 +103,35 @@ export async function applySeller(req, res) {
     }
 
     // Insert aplikasi baru
-    const { data, error } = await supabase
-      .from("seller_applications")
-      .insert([
-        {
-          user_id: userId,
-          store_name,
-          payout_bank,
-          payout_account,
-          bio: bio || null,
-          status: "pending",
-        },
-      ])
-      .select()
-      .single();
+    const insertData = {
+      user_id: userId,
+      store_name,
+      payout_bank,
+      payout_account,
+      bio: bio || null,
+      status: "pending",
+    };
+
+    console.log("📝 Inserting seller application:", insertData);
+
+    const { data, error } = await supabase.from("seller_applications").insert([insertData]).select().single();
 
     if (error) {
       console.error("❌ Failed to insert seller application:", error);
-      return serverError(res, error);
+      console.error("❌ Error details:", JSON.stringify(error, null, 2));
+
+      // Check if it's a foreign key constraint error (profile doesn't exist)
+      if (error.code === "23503" || error.message?.includes("foreign key")) {
+        return serverError(res, {
+          message: "Profile not found. Please logout and login again.",
+          details: error.message,
+        });
+      }
+
+      return serverError(res, {
+        message: "Failed to create seller application",
+        details: error.message,
+      });
     }
 
     console.log("✅ Seller application created:", data.id);
@@ -141,6 +152,21 @@ export async function getMyApplication(req, res) {
     const { data, error } = await supabase.from("seller_applications").select("*").eq("user_id", userId).order("created_at", { ascending: false }).limit(1).maybeSingle();
 
     if (error) return serverError(res, error);
+    return ok(res, data);
+  } catch (e) {
+    return serverError(res, e);
+  }
+}
+
+export async function getProfileById(req, res) {
+  try {
+    const { id } = req.params;
+
+    const { data, error } = await supabase.from("profiles").select("id, email, display_name, role, store_name, bio, created_at").eq("id", id).single();
+
+    if (error) return serverError(res, error);
+    if (!data) return badRequest(res, "Profile not found");
+
     return ok(res, data);
   } catch (e) {
     return serverError(res, e);
